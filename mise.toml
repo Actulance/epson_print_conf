@@ -1,0 +1,48 @@
+# Isolated development environment for epson_print_conf.
+# Python is installed by mise, dependencies live in a project-local venv and
+# every cache is redirected into .cache/ (git-ignored), so nothing touches the
+# system Python, ~/.cache or ~/Library/Caches.
+# Python 3.11 matches .github/workflows/build.yml and the Dockerfile.
+
+[tools]
+python = "3.11"
+
+[env]
+PIP_CACHE_DIR = "{{config_root}}/.cache/pip"
+PYTHONPYCACHEPREFIX = "{{config_root}}/.cache/pycache"
+PIP_DISABLE_PIP_VERSION_CHECK = "1"
+_.python.venv = { path = ".cache/venv", create = true, uv_create_args = ["--seed"] }
+
+[tasks.setup]
+description = "Install Python dependencies into the project-local venv"
+run = "python -m pip install -r requirements.txt"
+
+[tasks.ui]
+description = "Start the Tkinter GUI (ui.py); extra args are passed through"
+run = "python ui.py"
+
+[tasks.cli]
+description = "Run the command-line tool (epson_print_conf.py); e.g. mise run cli -- -m XP-205 -a 192.168.1.87 -i"
+run = "python epson_print_conf.py"
+
+[tasks.find-printers]
+description = "Discover Epson printers (find_printers.py)"
+run = "python find_printers.py"
+
+[tasks.parse-devices]
+description = "Build the printer configuration pickle (parse_devices.py); extra args are passed through"
+run = "python parse_devices.py"
+
+[tasks.lint]
+description = "Syntax check, same flake8 selection as the CI python-syntax-checker workflow"
+run = [
+  "python -m pip install flake8",
+  "python -m flake8 . --count --select=E9,F63,F7,F72,F82 --show-source --statistics",
+]
+
+[tasks.build]
+description = "Build the executable with PyInstaller (epson_print_conf.spec)"
+run = [
+  "python -m pip install pyinstaller Pillow",
+  "python -m PyInstaller epson_print_conf.spec -- --default",
+]

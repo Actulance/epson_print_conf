@@ -90,6 +90,32 @@ The software also includes a configurable printer dictionary, which can be easil
 
 Note on the ink waste counter reset feature: resetting the ink waste counter is just removing a lock; not replacing the tank will reduce the print quality and make the ink spill.
 
+## Project setup
+
+### Isolated development environment with mise (recommended)
+
+[mise](https://mise.jdx.dev) installs Python 3.11 (the version used by the build workflow and the Dockerfile), creates a virtual environment in `.cache/venv`, and keeps the pip and bytecode caches in `.cache/`. Nothing is installed into the system Python or your home directory.
+
+```bash
+brew install mise                  # or see https://mise.jdx.dev/getting-started.html
+eval "$(mise activate zsh)"        # add to ~/.zshrc; without it, use `mise run <task>` or `mise exec -- sh -c '<command>'`
+mise install                       # install Python 3.11
+mise run setup                     # install requirements.txt into .cache/venv
+mise run ui                        # day-to-day tasks
+mise tasks                         # list all tasks
+```
+
+### How the mise environment works
+
+- `mise.toml` pins `python = "3.11"` and activates the venv `.cache/venv`. mise creates the venv with `uv`, and `uv_create_args = ["--seed"]` adds pip to it.
+- `PIP_CACHE_DIR` and `PYTHONPYCACHEPREFIX` point into `.cache/`, which `.gitignore` already excludes.
+- Tasks: `setup`, `ui`, `cli`, `find-printers`, `parse-devices`, `lint`, `build`. Arguments after `--` reach the script, for example `mise run cli -- -m XP-205 -a 192.168.1.87 -i`.
+- The GUI needs Tkinter. On Linux, install it with `sudo apt install python3-tk` before `mise install`, so that the Python build includes it.
+
+### Manual setup
+
+Use this section to run with your system Python instead of mise.
+
 ## Installation
 
 Install requirements using *requirements.txt*:
